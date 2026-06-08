@@ -1,0 +1,123 @@
+from PyQt5.QtWidgets import (
+    QDockWidget,
+    QTableWidget,
+    QTableWidgetItem,
+)
+from PyQt5.QtGui import QColor
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QHeaderView
+
+class StatusDock(QDockWidget):
+
+    HEADERS = [
+        "",
+        "Attribute",
+        "Value",
+        "Age [s]",
+        "State",
+        "Error",
+    ]
+
+    def __init__(self, parent=None):
+
+        super().__init__(
+            "Attribute Status",
+            parent,
+        )
+
+        self.table = QTableWidget()
+
+        self.table.setColumnCount(
+            len(self.HEADERS)
+        )
+
+        self.table.setHorizontalHeaderLabels(
+            self.HEADERS
+        )
+
+        self.setWidget(
+            self.table
+        )
+
+    def initialize(self, monitors):
+        self.table.setRowCount(len(monitors))
+        self.table.verticalHeader().hide()
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+        self.table.setColumnWidth(0, 20)
+        self.table.setColumnWidth(2, 80)
+        self.table.setColumnWidth(3, 70)
+        self.table.setColumnWidth(4, 100)
+        for row, monitor in enumerate(monitors):
+            color_item = QTableWidgetItem("")
+            color_item.setFlags(Qt.ItemIsEnabled)
+            color_item.setBackground(QColor(monitor.config.color))
+            self.table.setItem(row, 0, color_item)
+            self.table.setItem(
+                row,
+                1,
+                QTableWidgetItem(
+                    monitor.config.name
+                )
+            )
+            for col in range(2, 6):
+                self.table.setItem(
+                    row,
+                    col,
+                    QTableWidgetItem("")
+                )
+
+    def update_status(self, monitors):
+        for row, monitor in enumerate(monitors):
+            poller = monitor.poller
+
+            #
+            # Value
+            #
+
+            if poller.last_value is None:
+                value_text = "-"
+            else:
+                value_text = f"{poller.last_value:.5g}"
+
+            #
+            # Age
+            #
+
+            age = poller.last_update_age
+
+            if age is None:
+                age_text = "-"
+            else:
+                age_text = f"{age:.1f}"
+
+            #
+            # State
+            #
+
+            state_text = poller.connection_state.name
+
+            #
+            # Error
+            #
+
+            error_text = poller.last_error or ""
+
+            #
+            # Update cells
+            #
+
+            self.table.item(row, 2).setText(
+                value_text
+            )
+
+            self.table.item(row, 3).setText(
+                age_text
+            )
+
+            self.table.item(row, 4).setText(
+                state_text
+            )
+
+            self.table.item(row, 5).setText(
+                error_text
+            )
