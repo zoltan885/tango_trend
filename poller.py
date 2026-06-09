@@ -16,13 +16,7 @@ class ConnectionState(Enum):
 
 class TangoPoller(QThread):
 
-    def __init__(
-        self,
-        attribute_name: str,
-        poll_period_ms: int,
-        history_length: int,
-        parent=None,
-    ):
+    def __init__(self, attribute_name: str, poll_period_ms: int, history_length: int, parent=None, ):
         super().__init__(parent)
 
         self.attribute_name = attribute_name

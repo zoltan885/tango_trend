@@ -16,17 +16,19 @@ default_colors:
 
 attributes:
 
-  - name: hasep21eh3:10000/p21/motor/eh3_u2.01/position
+  - attribute: hasep21eh3:10000/p21/motor/eh3_u2.01/position
     poll_period_ms: 100
     history_length: 10000
 #    color: "#e5eb34"
 
-  - name: hasep212lkam:10000/p212/linkamt96/01/temperature
+  - attribute: hasep212lkam:10000/p212/linkamt96/01/temperature
+    alias: Temperature [C]
     poll_period_ms: 200
     history_length: 5000
 #    color: "#34e2eb"
 
-  - name: hasep212lkam:10000/p212/linkamt96/01/targettemperature
+  - attribute: hasep212lkam:10000/p212/linkamt96/01/targettemperature
+    alias: Target temperature [C]
     poll_period_ms: 200
     history_length: 5000
 #    color: "#d32bd6"

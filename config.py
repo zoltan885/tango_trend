@@ -1,16 +1,16 @@
 from dataclasses import dataclass
 from pathlib import Path
-
 import yaml
+from models import AttributeConfig
 
 
-@dataclass
-class AttributeConfig:
-    name: str
-    poll_period_ms: int = 1000
-    history_length: int = 5000
-    color: str | None = None
-    visible: bool = True
+# @dataclass
+# class AttributeConfig:
+#     name: str
+#     poll_period_ms: int = 1000
+#     history_length: int = 5000
+#     color: str | None = None
+#     visible: bool = True
 
 
 @dataclass

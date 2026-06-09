@@ -6,25 +6,15 @@ from poller import TangoPoller
 
 class AttributeMonitor:
 
-    def __init__(
-        self,
-        config: AttributeConfig,
-        plot_item: pg.PlotItem,
-    ):
+    def __init__(self, config: AttributeConfig, plot_item: pg.PlotItem,):
 
         self.config = config
-
         self.poller = TangoPoller(
-            attribute_name=config.name,
+            attribute_name=config.attribute,
             poll_period_ms=config.poll_period_ms,
             history_length=config.history_length,
         )
-
-        self.curve = plot_item.plot(
-            name=config.name,
-            pen=pg.mkPen(config.color, width=2),
-        )
-
+        self.curve = plot_item.plot(name=config.display_name, pen=pg.mkPen(config.color, width=2),)
         self.curve.setDownsampling(auto=True)
         self.curve.setClipToView(True)
 

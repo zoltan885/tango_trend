@@ -33,8 +33,9 @@ class StatusDock(QDockWidget):
         self._monitors = monitors
         self.table.setRowCount(len(monitors))
         self.table.verticalHeader().hide()
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch)
         self.table.setColumnWidth(0, 20)
+        self.table.setColumnWidth(1, 300)
         self.table.setColumnWidth(2, 80)
         self.table.setColumnWidth(3, 70)
         self.table.setColumnWidth(4, 100)
@@ -44,19 +45,12 @@ class StatusDock(QDockWidget):
             color_item.setData(Qt.UserRole, monitor)
             color_item.setBackground(QColor(monitor.config.color))
             self.table.setItem(row, 0, color_item)
-            self.table.setItem(
-                row,
-                1,
-                QTableWidgetItem(
-                    monitor.config.name
-                )
-            )
+            name_item = QTableWidgetItem(monitor.config.display_name)
+            name_item.setToolTip(monitor.config.attribute)
+            self.table.setItem(row, 1, name_item )
+            #self.table.setItem(row, 1, QTableWidgetItem(monitor.config.display_name))
             for col in range(2, 6):
-                self.table.setItem(
-                    row,
-                    col,
-                    QTableWidgetItem("")
-                )
+                self.table.setItem(row, col, QTableWidgetItem(""))
 
     def update_status(self, monitors):
         for row, monitor in enumerate(monitors):
