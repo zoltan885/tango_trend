@@ -30,6 +30,7 @@ class StatusDock(QDockWidget):
         self.setWidget(self.table)
 
     def initialize(self, monitors):
+        self._monitors = monitors
         self.table.setRowCount(len(monitors))
         self.table.verticalHeader().hide()
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -85,7 +86,8 @@ class StatusDock(QDockWidget):
         if column != 0:
             return
         item = self.table.item(row, 0)
-        monitor = item.data(Qt.UserRole)
+        #monitor = item.data(Qt.UserRole)
+        monitor = self._monitors[row]
         current_color = item.background().color()
         color = QColorDialog.getColor(current_color, self, "Select curve color", )
         if not color.isValid():
