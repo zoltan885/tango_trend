@@ -14,8 +14,10 @@ class StatusDock(QDockWidget):
 
     HEADERS = [
         "",
-        "Attribute",
+        "Marker"
+        "Name",
         "Value",
+        "Quality"
         "Age [s]",
         "State",
         "Error",
