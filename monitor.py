@@ -3,6 +3,14 @@ import pyqtgraph as pg
 from models import AttributeConfig
 from poller import TangoPoller
 
+QUALITY_NAMES = {
+    0: "VALID",
+    1: "INVALID",
+    2: "ALARM",
+    3: "CHANGING",
+    4: "WARNING",
+}
+
 MARKERS = {
     "None": None,
     "Circle": "o",
