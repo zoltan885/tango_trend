@@ -28,10 +28,15 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.BottomDockWidgetArea, self.status_dock,)
         self.status_dock.initialize(self.monitors)
         self.status_dock.color_changed.connect(self.change_curve_color)
+        self.status_dock.marker_changed.connect(self.change_marker)
 
     def change_curve_color(self, monitor, color,):
         monitor.config.color = color
-        monitor.curve.setPen(pg.mkPen(color, width=2,))
+        monitor.update_style()
+    
+    def change_marker(self, monitor, marker_name):
+        monitor.config.marker = marker_name
+        monitor.update_style()
 
     def update_plots(self):
         for monitor in self.monitors:

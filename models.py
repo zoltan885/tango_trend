@@ -9,6 +9,7 @@ class AttributeConfig:
     poll_period_ms: int = 1000
     history_length: int = 5000
     visible: bool = True
+    show_line: bool = True
 
     @property
     def display_name(self) -> str:
