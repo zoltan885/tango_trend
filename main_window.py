@@ -10,76 +10,36 @@ from status_dock import StatusDock
 
 class MainWindow(QMainWindow):
 
-    def __init__(
-        self,
-        configs,
-        refresh_period_ms=200,
-    ):
+    def __init__(self, configs, refresh_period_ms=200,):
         super().__init__()
-
-        self.setWindowTitle(
-            "Tango Attribute Plotter"
-        )
-
+        self.setWindowTitle("Tango Attribute Plotter")
         axis = pg.DateAxisItem()
-
-        self.plot_widget = pg.PlotWidget(
-            axisItems={
-                "bottom": axis
-            }
-        )
-
-        self.setCentralWidget(
-            self.plot_widget
-        )
-
+        self.plot_widget = pg.PlotWidget(axisItems={"bottom": axis})
+        self.setCentralWidget(self.plot_widget)
         self.monitors = []
-
         for config in configs:
-
-            monitor = AttributeMonitor(
-                config,
-                self.plot_widget.getPlotItem(),
-            )
-
-            self.monitors.append(
-                monitor
-            )
-
+            monitor = AttributeMonitor(config, self.plot_widget.getPlotItem(),)
+            self.monitors.append(monitor)
             monitor.start()
-
         self.timer = QTimer(self)
-
-        self.timer.timeout.connect(
-            self.update_plots
-        )
-
-        self.timer.start(
-            refresh_period_ms
-        )
-
+        self.timer.timeout.connect(self.update_plots)
+        self.timer.start(refresh_period_ms)
         self.status_dock = StatusDock(self)
+        self.addDockWidget(Qt.BottomDockWidgetArea, self.status_dock,)
+        self.status_dock.initialize(self.monitors)
+        self.status_dock.color_changed.connect(self.change_curve_color)
 
-        self.addDockWidget(
-            Qt.BottomDockWidgetArea,
-            self.status_dock,
-        )
-
-        self.status_dock.initialize(
-            self.monitors
-        )
+    def change_curve_color(self, monitor, color,):
+        monitor.config.color = color
+        monitor.curve.setPen(pg.mkPen(color, width=2,))
 
     def update_plots(self):
-
         for monitor in self.monitors:
             monitor.update_curve()
         self.status_dock.update_status(self.monitors)
 
     def closeEvent(self, event):
-
         self.timer.stop()
-
         for monitor in self.monitors:
             monitor.stop()
-
         event.accept()

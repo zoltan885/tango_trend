@@ -1,18 +1,32 @@
 refresh_period_ms: 200
 
+# matplotlib tab10 colors
+default_colors:
+  - "#1F77B4"
+  - "#FF7F0E"
+  - "#2CA02C"
+  - "#D62728"
+  - "#9467BD"
+  - "#8C564B"
+  - "#E377C2"
+  - "#7F7F7F"
+  - "#BCBD22"
+  - "#17BECF"
+
+
 attributes:
 
   - name: hasep21eh3:10000/p21/motor/eh3_u2.01/position
     poll_period_ms: 100
     history_length: 10000
-    color: "#e5eb34"
+#    color: "#e5eb34"
 
   - name: hasep212lkam:10000/p212/linkamt96/01/temperature
     poll_period_ms: 200
     history_length: 5000
-    color: "#34e2eb"
+#    color: "#34e2eb"
 
   - name: hasep212lkam:10000/p212/linkamt96/01/targettemperature
     poll_period_ms: 200
     history_length: 5000
-    color: "#d32bd6"
+#    color: "#d32bd6"
