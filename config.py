@@ -20,6 +20,7 @@ def load_app_config(filename: str) -> AppConfig:
             ],
         ),
         attributes=[],
+        live_window_presets = data.get("live_window_presets", [5, 15, 30, 60],)
     )
 
 
@@ -52,12 +53,11 @@ def load_config(filename: str) -> AppConfig:
             cfg["color"] = default_colors[color_index % len(default_colors)]
             color_index += 1
         attributes.append(AttributeConfig(**cfg))
+    live_window_presets = data.get("live_window_presets", [5, 15, 30, 60],)
 
     return AppConfig(
-        refresh_period_ms=data.get(
-            "refresh_period_ms",
-            200,
-        ),
+        refresh_period_ms=data.get("refresh_period_ms", 200,),
         default_colors=default_colors,
         attributes=attributes,
+        live_window_presets=live_window_presets
     )

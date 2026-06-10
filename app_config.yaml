@@ -12,3 +12,9 @@ default_colors:
   - "#7F7F7F"
   - "#BCBD22"
   - "#17BECF"
+
+live_window_presets:
+  - 5
+  - 15
+  - 30
+  - 60

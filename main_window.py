@@ -15,8 +15,12 @@ LIVE_WINDOW_PRESETS = [5, 15, 30, 60]
 
 class MainWindow(QMainWindow):
 
-    def __init__(self, configs, refresh_period_ms=200,):
+    def __init__(self, appconf):
         super().__init__()
+        self.appconf = appconf
+        #attributes = appconf.attributes
+        #refresh_period_ms = appconf.refresh_period_ms
+        #live_window_presets = appconf.live_window_presets
         self.setWindowTitle("Tango Attribute Plotter")
         axis = pg.DateAxisItem()
         self.plot_widget = pg.PlotWidget(axisItems={"bottom": axis})
@@ -46,7 +50,7 @@ class MainWindow(QMainWindow):
         action.setData("current")
         self.window_action_group.addAction(action)
         # add presets
-        for minutes in LIVE_WINDOW_PRESETS:
+        for minutes in self.appconf.live_window_presets:
             action = live_window_menu.addAction(f"{minutes} min")
             action.setCheckable(True)
             action.setData(minutes*60)
@@ -55,13 +59,13 @@ class MainWindow(QMainWindow):
         self.live_window_off_action.setChecked(True)
 
         self.monitors = []
-        for config in configs:
-            monitor = AttributeMonitor(config, self.plot_widget.getPlotItem(),)
+        for attr in self.appconf.attributes:
+            monitor = AttributeMonitor(attr, self.plot_widget.getPlotItem(),)
             self.monitors.append(monitor)
             monitor.start()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_plots)
-        self.timer.start(refresh_period_ms)
+        self.timer.start(self.appconf.refresh_period_ms)
         self.status_dock = StatusDock(self)
         self.addDockWidget(Qt.BottomDockWidgetArea, self.status_dock,)
         self.status_dock.initialize(self.monitors)
@@ -140,7 +144,7 @@ class MainWindow(QMainWindow):
             snapshot = monitor.poller.buffer.snapshot()
             if len(snapshot.timestamps) == 0:
                 continue
-            ts = snapshot.timestamps[0]
+            ts = snapshot.timestamps.min()
             if oldest is None or ts < oldest:
                 oldest = ts
         return oldest

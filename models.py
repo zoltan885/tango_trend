@@ -20,4 +20,5 @@ class AppConfig:
     refresh_period_ms: int
     default_colors: list[str]
     attributes: list[AttributeConfig]
+    live_window_presets: list[int]
     workspace_filename: str | None = None

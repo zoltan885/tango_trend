@@ -20,7 +20,7 @@ def main():
 
     appconf.filename = args.config
     attrconf = appconf.attributes
-    window = MainWindow(attrconf, refresh_period_ms=200,)
+    window = MainWindow(appconf)
     window.resize(1200, 800)
     window.show()
     sys.exit(app.exec_())
