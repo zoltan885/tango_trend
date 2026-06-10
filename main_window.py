@@ -1,5 +1,5 @@
 from PyQt5.QtCore import QTimer
-from PyQt5.QtWidgets import QMainWindow, QFileDialog, QAction
+from PyQt5.QtWidgets import QMainWindow, QFileDialog, QAction, QActionGroup
 from PyQt5.QtCore import Qt
 from datetime import datetime
 import csv
@@ -11,6 +11,8 @@ from monitor import AttributeMonitor, QUALITY_NAMES
 from status_dock import StatusDock
 
 
+LIVE_WINDOW_PRESETS = [5, 15, 30, 60]
+
 class MainWindow(QMainWindow):
 
     def __init__(self, configs, refresh_period_ms=200,):
@@ -19,18 +21,38 @@ class MainWindow(QMainWindow):
         axis = pg.DateAxisItem()
         self.plot_widget = pg.PlotWidget(axisItems={"bottom": axis})
         self.setCentralWidget(self.plot_widget)
+        
         # fixed window pan
-        self.fixed_window_pan = False
-        self.fixed_window_width = None
+        self.live_window_mode = None
+        self.live_window_width = None
+
         self._updating_view = False
         viewbox = self.plot_widget.getViewBox()
         viewbox.sigRangeChangedManually.connect(self.on_manual_view_change)
         viewbox_context_menu = viewbox.menu
-        self.fixed_window_action = QAction("Fixed Time Window Pan", self,)
-        self.fixed_window_action.setCheckable(True)
-        self.fixed_window_action.toggled.connect(self.set_fixed_window_pan)
-        viewbox_context_menu.addSeparator()
-        viewbox_context_menu.addAction(self.fixed_window_action)
+
+        live_window_menu = viewbox_context_menu.addMenu("Live window")
+        self.window_action_group = QActionGroup(self)
+        self.window_action_group.setExclusive(True)
+
+        # add off
+        self.live_window_off_action = live_window_menu.addAction("Off")
+        self.live_window_off_action.setCheckable(True)
+        self.live_window_off_action.setData(None)
+        self.window_action_group.addAction(self.live_window_off_action)
+        # add current
+        action = live_window_menu.addAction("Current")
+        action.setCheckable(True)
+        action.setData("current")
+        self.window_action_group.addAction(action)
+        # add presets
+        for minutes in LIVE_WINDOW_PRESETS:
+            action = live_window_menu.addAction(f"{minutes} min", self)
+            action.setCheckable(True)
+            action.setData(minutes*60)
+            self.window_action_group.addAction(action)
+        self.window_action_group.triggered.connect(self.on_live_window_selected)
+        self.live_window_off_action.setChecked(True)
 
         self.monitors = []
         for config in configs:
@@ -50,12 +72,32 @@ class MainWindow(QMainWindow):
         save_action.triggered.connect(self.export_csv)
         file_menu.addAction(save_action)
 
-    def set_fixed_window_pan(self, enabled,):
-        self.fixed_window_pan = enabled
-        if not enabled:
+    def on_live_window_selected(self, action,):
+        mode = action.data()
+        self.set_live_window(mode)
+
+
+    def set_live_window(self, mode):
+        self.live_window_mode = mode
+        if mode is None:
+            self.live_window_width = None
             return
-        xmin, xmax = (self.plot_widget.getViewBox().viewRange()[0])
-        self.fixed_window_width = (xmax - xmin)
+        newest = self._get_newest_timestamp()
+        if newest is None:
+            return
+        if mode == "current":
+            xmin, xmax = (self.plot_widget.getViewBox().viewRange()[0])
+            self.live_window_width = (xmax - xmin)
+        else:
+            self.live_window_width = float(mode)
+        step = self.live_window_width / 20.0
+        xmin = (newest - self.live_window_width + step)
+        xmax = newest + step
+        self._updating_view = True
+        try:
+            self.plot_widget.getViewBox().setXRange(xmin, xmax, padding=0,)
+        finally:
+            self._updating_view = False
 
     def change_curve_color(self, monitor, color,):
         monitor.config.color = color
@@ -82,17 +124,15 @@ class MainWindow(QMainWindow):
         return newest
 
     def update_fixed_window(self):
-        if not self.fixed_window_pan:
+        if self.live_window_width is None:
             return
         newest = self._get_newest_timestamp()
         if newest is None:
             return
         viewbox = self.plot_widget.getViewBox()
         xmin, xmax = viewbox.viewRange()[0]
-        # Derived parameters
-        step = self.fixed_window_width / 20.0
+        step = self.live_window_width / 20.0
         right_margin = step
-        # Shift window when newest point enters margin region
         if newest > (xmax - right_margin):
             while newest > (xmax - right_margin):
                 xmin += step
@@ -104,9 +144,13 @@ class MainWindow(QMainWindow):
                 self._updating_view = False
 
     def on_manual_view_change(self):
-        if not self.fixed_window_pan:
+        if self._updating_view:
             return
-        self.fixed_window_action.setChecked(False)
+        if self.live_window_width is None:
+            return
+        self.live_window_mode = None
+        self.live_window_width = None
+        self.live_window_off_action.setChecked(True)
 
     def export_csv(self):
         filename, _ = QFileDialog.getSaveFileName(self, "Export Data", "", "CSV Files (*.csv)",)
