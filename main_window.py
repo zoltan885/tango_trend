@@ -23,7 +23,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.plot_widget)
         
         # fixed window pan
-        self.live_window_mode = None
+        #self.live_window_mode = None
         self.live_window_width = None
 
         self._updating_view = False
@@ -47,7 +47,7 @@ class MainWindow(QMainWindow):
         self.window_action_group.addAction(action)
         # add presets
         for minutes in LIVE_WINDOW_PRESETS:
-            action = live_window_menu.addAction(f"{minutes} min", self)
+            action = live_window_menu.addAction(f"{minutes} min")
             action.setCheckable(True)
             action.setData(minutes*60)
             self.window_action_group.addAction(action)
@@ -78,7 +78,6 @@ class MainWindow(QMainWindow):
 
 
     def set_live_window(self, mode):
-        self.live_window_mode = mode
         if mode is None:
             self.live_window_width = None
             return
@@ -122,6 +121,17 @@ class MainWindow(QMainWindow):
             if newest is None or ts > newest:
                 newest = ts
         return newest
+    
+    def _get_oldest_timestamp(self):
+        oldest = None
+        for monitor in self.monitors:
+            snapshot = monitor.poller.buffer.snapshot()
+            if len(snapshot.timestamps) == 0:
+                continue
+            ts = snapshot.timestamps[0]
+            if oldest is None or ts < oldest:
+                oldest = ts
+        return oldest
 
     def update_fixed_window(self):
         if self.live_window_width is None:
@@ -148,7 +158,7 @@ class MainWindow(QMainWindow):
             return
         if self.live_window_width is None:
             return
-        self.live_window_mode = None
+        #self.live_window_mode = None
         self.live_window_width = None
         self.live_window_off_action.setChecked(True)
 
