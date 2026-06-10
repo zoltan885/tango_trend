@@ -4,6 +4,7 @@ from dataclasses import dataclass
 class AttributeConfig:
     attribute: str
     alias: str | None = None
+    unit: str | None = None
     color: str | None = None
     marker: str | None = None
     poll_period_ms: int = 1000

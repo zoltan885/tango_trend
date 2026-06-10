@@ -71,3 +71,11 @@ class AttributeMonitor:
             "connected": self.poller.connected,
             "age": self.poller.last_update_age,
         }
+    
+    @property
+    def unit(self):
+        if self.config.unit:
+            return self.config.unit
+        if self.poller.unit:
+            return self.poller.unit
+        return None

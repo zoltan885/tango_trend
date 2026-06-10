@@ -10,6 +10,8 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QHeaderView
 from PyQt5.QtCore import pyqtSignal
 
+from formatting import format_value
+
 
 class StatusDock(QDockWidget):
     color_changed = pyqtSignal(object, str)
@@ -43,9 +45,9 @@ class StatusDock(QDockWidget):
         self.table.setColumnWidth(0, 20)
         self.table.setColumnWidth(1, 80)
         self.table.setColumnWidth(2, 300)
-        self.table.setColumnWidth(3, 80)
-        self.table.setColumnWidth(4, 80)
-        self.table.setColumnWidth(5, 80)
+        self.table.setColumnWidth(3, 100)
+        self.table.setColumnWidth(4, 100)
+        self.table.setColumnWidth(5, 100)
         for row, monitor in enumerate(monitors):
             color_item = QTableWidgetItem("")
             color_item.setFlags(Qt.ItemIsEnabled)
@@ -79,7 +81,7 @@ class StatusDock(QDockWidget):
             if poller.last_value is None:
                 value_text = "-"
             else:
-                value_text = f"{poller.last_value:.5g}"
+                value_text = format_value(poller.last_value, monitor.unit) #f"{poller.last_value:.5g}"
             # Quality
             quality_text = poller.quality_name
             # Age

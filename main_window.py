@@ -203,4 +203,6 @@ class MainWindow(QMainWindow):
         self.timer.stop()
         for monitor in self.monitors:
             monitor.stop()
+        for monitor in self.monitors:
+            monitor.poller.wait()
         event.accept()
