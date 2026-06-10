@@ -76,6 +76,31 @@ class MainWindow(QMainWindow):
         save_action.triggered.connect(self.export_csv)
         file_menu.addAction(save_action)
 
+        # crosshair
+        self.crosshair_vline = pg.InfiniteLine(angle=90,movable=False,)
+        self.crosshair_hline = pg.InfiniteLine(angle=0,movable=False,)
+        #self.crosshair_vline.hide()
+        #self.crosshair_hline.hide()
+        self.plot_widget.addItem(self.corrshair_vline, ignoreBounds=True,)
+        self.plot_widget.addItem(self.crosshair_hline,ignoreBounds=True,)
+        self.mouse_proxy = pg.SignalProxy(
+            self.plot_widget.scene().sigMouseMoved,
+            rateLimit=60,
+            slot=self.on_mouse_moved,
+            )
+        
+    def on_mouse_moved(self, evt):
+        if not self.crosshair_enabled:
+            return
+        pos = evt[0]
+        vb = self.plot_widget.getViewBox()
+        if not self.plot_widget.sceneBoundingRect().contains(pos):
+            return
+        point = vb.mapSceneToView(pos)
+        self.vline.setPos(point.x())
+        self.hline.setPos(point.y())
+
+
     def on_live_window_selected(self, action,):
         mode = action.data()
         self.set_live_window(mode)
