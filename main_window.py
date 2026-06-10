@@ -89,9 +89,21 @@ class MainWindow(QMainWindow):
             self.live_window_width = (xmax - xmin)
         else:
             self.live_window_width = float(mode)
+        oldest = self._get_oldest_timestamp()
         step = self.live_window_width / 20.0
-        xmin = (newest - self.live_window_width + step)
-        xmax = newest + step
+        if oldest is None:
+            return
+
+        history_span = newest - oldest
+        if history_span < self.live_window_width:
+            xmin = oldest - step
+            xmax = (oldest + self.live_window_width - step)
+        else:
+            xmin = (newest - self.live_window_width + step)
+            xmax = newest + step
+
+        # xmin = (newest - self.live_window_width + step)
+        # xmax = newest + step
         self._updating_view = True
         try:
             self.plot_widget.getViewBox().setXRange(xmin, xmax, padding=0,)
