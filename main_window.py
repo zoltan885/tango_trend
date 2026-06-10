@@ -19,6 +19,19 @@ class MainWindow(QMainWindow):
         axis = pg.DateAxisItem()
         self.plot_widget = pg.PlotWidget(axisItems={"bottom": axis})
         self.setCentralWidget(self.plot_widget)
+        # fixed window pan
+        self.fixed_window_pan = False
+        self.fixed_window_width = None
+        self._updating_view = False
+        viewbox = self.plot_widget.getViewBox()
+        viewbox.sigRangeChangedManually.connect(self.on_manual_view_change)
+        viewbox_context_menu = viewbox.menu
+        self.fixed_window_action = QAction("Fixed Time Window Pan", self,)
+        self.fixed_window_action.setCheckable(True)
+        self.fixed_window_action.toggled.connect(self.set_fixed_window_pan)
+        viewbox_context_menu.addSeparator()
+        viewbox_context_menu.addAction(self.fixed_window_action)
+
         self.monitors = []
         for config in configs:
             monitor = AttributeMonitor(config, self.plot_widget.getPlotItem(),)
@@ -37,6 +50,13 @@ class MainWindow(QMainWindow):
         save_action.triggered.connect(self.export_csv)
         file_menu.addAction(save_action)
 
+    def set_fixed_window_pan(self, enabled,):
+        self.fixed_window_pan = enabled
+        if not enabled:
+            return
+        xmin, xmax = (self.plot_widget.getViewBox().viewRange()[0])
+        self.fixed_window_width = (xmax - xmin)
+
     def change_curve_color(self, monitor, color,):
         monitor.config.color = color
         monitor.update_style()
@@ -49,6 +69,44 @@ class MainWindow(QMainWindow):
         for monitor in self.monitors:
             monitor.update_curve()
         self.status_dock.update_status(self.monitors)
+        self.update_fixed_window()
+
+    def _get_newest_timestamp(self):
+        newest = None
+        for monitor in self.monitors:
+            ts = monitor.poller.last_timestamp
+            if ts is None:
+                continue
+            if newest is None or ts > newest:
+                newest = ts
+        return newest
+
+    def update_fixed_window(self):
+        if not self.fixed_window_pan:
+            return
+        newest = self._get_newest_timestamp()
+        if newest is None:
+            return
+        viewbox = self.plot_widget.getViewBox()
+        xmin, xmax = viewbox.viewRange()[0]
+        # Derived parameters
+        step = self.fixed_window_width / 20.0
+        right_margin = step
+        # Shift window when newest point enters margin region
+        if newest > (xmax - right_margin):
+            while newest > (xmax - right_margin):
+                xmin += step
+                xmax += step
+            self._updating_view = True
+            try:
+                viewbox.setXRange(xmin, xmax, padding=0,)
+            finally:
+                self._updating_view = False
+
+    def on_manual_view_change(self):
+        if not self.fixed_window_pan:
+            return
+        self.fixed_window_action.setChecked(False)
 
     def export_csv(self):
         filename, _ = QFileDialog.getSaveFileName(self, "Export Data", "", "CSV Files (*.csv)",)
