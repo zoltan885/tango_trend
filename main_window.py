@@ -1,5 +1,5 @@
 from PyQt5.QtCore import QTimer
-from PyQt5.QtWidgets import QMainWindow, QFileDialog, QAction, QActionGroup
+from PyQt5.QtWidgets import QMainWindow, QFileDialog, QAction, QActionGroup, QLabel
 from PyQt5.QtCore import Qt
 from datetime import datetime
 import csv
@@ -77,29 +77,57 @@ class MainWindow(QMainWindow):
         file_menu.addAction(save_action)
 
         # crosshair
-        self.crosshair_vline = pg.InfiniteLine(angle=90,movable=False,)
-        self.crosshair_hline = pg.InfiniteLine(angle=0,movable=False,)
-        #self.crosshair_vline.hide()
-        #self.crosshair_hline.hide()
-        self.plot_widget.addItem(self.corrshair_vline, ignoreBounds=True,)
+        self.crosshair_enabled = False
+        crosshair_pen = pg.mkPen(color=(180, 180, 180),width=1,)
+        self.crosshair_vline = pg.InfiniteLine(angle=90, movable=False, pen=crosshair_pen)
+        self.crosshair_hline = pg.InfiniteLine(angle=0, movable=False, pen=crosshair_pen)
+        self.crosshair_vline.hide()
+        self.crosshair_hline.hide()
+        self.plot_widget.addItem(self.crosshair_vline, ignoreBounds=True,)
         self.plot_widget.addItem(self.crosshair_hline,ignoreBounds=True,)
         self.mouse_proxy = pg.SignalProxy(
             self.plot_widget.scene().sigMouseMoved,
             rateLimit=60,
             slot=self.on_mouse_moved,
             )
+        # add to the menu
+        self.crosshair_action = QAction("Crosshair",self,)
+        self.crosshair_action.setCheckable(True)
+        self.crosshair_action.toggled.connect(self.set_crosshair_enabled)
+        viewbox_context_menu.addAction(self.crosshair_action)
+        
+        # status bar
+        self.statusBar()
+        self.cursor_label = QLabel("")
+        self.statusBar().addPermanentWidget(self.cursor_label)
+
+
         
     def on_mouse_moved(self, evt):
-        if not self.crosshair_enabled:
-            return
         pos = evt[0]
         vb = self.plot_widget.getViewBox()
         if not self.plot_widget.sceneBoundingRect().contains(pos):
+            self.crosshair_vline.hide()
+            self.crosshair_hline.hide()
+            self.cursor_label.clear()
             return
         point = vb.mapSceneToView(pos)
-        self.vline.setPos(point.x())
-        self.hline.setPos(point.y())
+        timestamp = datetime.fromtimestamp(point.x())
+        self.cursor_label.setText(f"{timestamp:%H:%M:%S}   {point.y():.6g}")
+        if self.crosshair_enabled:
+            self.crosshair_vline.show()
+            self.crosshair_hline.show()
+            self.crosshair_vline.setPos(point.x())
+            self.crosshair_hline.setPos(point.y())
 
+
+    def set_crosshair_enabled(self,enabled,):
+        self.crosshair_enabled = enabled
+        if not enabled:
+            self.crosshair_vline.hide()
+            self.crosshair_hline.hide()
+        # self.crosshair_vline.setVisible(enabled)
+        # self.crosshair_hline.setVisible(enabled)
 
     def on_live_window_selected(self, action,):
         mode = action.data()
